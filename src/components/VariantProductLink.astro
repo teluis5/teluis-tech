@@ -1,0 +1,40 @@
+---
+/** Product card with independently selectable variants and shop links.
+ * Each option has a label and optional Amazon ASIN / Rakuten product URL.
+ */
+interface Option { label: string; amazonAsin?: string; rakutenUrl?: string; }
+interface Props { title: string; imageUrl?: string; imageAlt?: string; description?: string; options: Option[]; optionLabel?: string; }
+const { title, imageUrl, imageAlt = title, description, options, optionLabel = '種類から選ぶ' } = Astro.props;
+const rakutenId = '59cee293.4a6c5500.59cee294.af50e2ea';
+const rakutenLink = (url: string) => url.includes('hb.afl.rakuten.co.jp') ? url : `https://hb.afl.rakuten.co.jp/hgc/${rakutenId}/?pc=${encodeURIComponent(url)}&m=${encodeURIComponent(url)}`;
+---
+<section class="variant-product not-prose" aria-label={title}>
+  <span class="pr">PR</span>
+  <div class="product-info">
+    {imageUrl && <img src={imageUrl} alt={imageAlt} loading="lazy" />}
+    <div><p class="title">{title}</p>{description && <p class="description">{description}</p>}</div>
+  </div>
+  <div class="options">
+    <p class="options-heading">{optionLabel}</p>
+    <ul>
+      {options.map(option => (
+        <li>
+          <span class="option-name">{option.label}</span>
+          <span class="shops">
+            {option.amazonAsin && <a class="amazon" href={`https://www.amazon.co.jp/dp/${encodeURIComponent(option.amazonAsin)}?tag=teluis-22`} aria-label={`${option.label}をAmazonで見る`} target="_blank" rel="sponsored noopener noreferrer">Amazon</a>}
+            {option.rakutenUrl && <a class="rakuten" href={rakutenLink(option.rakutenUrl)} aria-label={`${option.label}を楽天市場で見る`} target="_blank" rel="sponsored noopener noreferrer">楽天市場</a>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+.variant-product{position:relative;margin:2rem 0;padding:20px;border:1px solid #e2e8f0;border-radius:8px;color:#1e293b;box-sizing:border-box}
+.pr{display:block;text-align:right;color:#475569;font-size:.75rem}
+.product-info{display:flex;align-items:center;gap:16px}.product-info img{width:120px;height:120px;object-fit:contain;flex-shrink:0}
+.title{margin:0 0 8px;font-size:1rem;font-weight:700;line-height:1.5}.description{margin:0;font-size:.875rem;line-height:1.6;color:#475569}
+.options{margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0}.options-heading{margin:0 0 8px;font-size:.9rem;font-weight:700}
+ul{margin:0;padding:0;list-style:none}li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e2e8f0}li:last-child{border-bottom:0}.option-name{font-size:.9rem;font-weight:700}.shops{display:flex;gap:8px;flex-shrink:0}.shops a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:76px;padding:0 10px;border-radius:6px;color:#fff;text-decoration:none;font-size:.8rem;font-weight:700;box-sizing:border-box}.amazon{background:#925600}.rakuten{background:#a80000}.shops a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+@media(max-width:400px){.variant-product{padding:16px}.product-info img{width:88px;height:88px}li{align-items:flex-start;flex-direction:column;gap:6px}.shops{width:100%}.shops a{flex:1}}
+</style>
