@@ -5,7 +5,7 @@ pubDate: '2026-09-19'
 categories: ['Claude Code', 'AI Agent', 'AGENTS.md', 'アーキテクチャ']
 ---
 
-2026年9月19日未明（JST 03:04）、AnthropicのエンジニアであるThariq Shihipar氏（[@trq212](https://x.com/trq212/status/2101009392611278961)）より、**「Claude CodeがAGENTS.mdのネイティブサポートを開始した」**という速報が発表されました。
+2026年9月19日未明（JST 03:04）、AnthropicのエンジニアであるThariq Shihipar氏（[@trq212](https://x.com/trq212/status/2101009392611278961)）より、<strong>「Claude CodeがAGENTS.mdのネイティブサポートを開始した」</strong>という速報が発表されました。
 
 このアップデートは直後にSimon Willison氏によっても引用・解説され（[Simon Willison's Weblog](https://simonwillison.net/2026/Sep/18/thariq-shihipar/)）、開発者コミュニティで瞬く間に大きな話題となっています。
 
@@ -19,7 +19,7 @@ categories: ['Claude Code', 'AI Agent', 'AGENTS.md', 'アーキテクチャ']
 
 これまでClaude Codeは、プロジェクト固有の指示書（コーディング規約、アーキテクチャ、テスト方針など）として、プロジェクトルートの `CLAUDE.md`（または `.claude/CLAUDE.md`）を一貫して読み込む仕様でした。
 
-一方、業界ではOpenAIや各エージェントツール（Cursor、Windsurf、GitHub Copilot、Codexなど）共通のオープンスタンダードとして [AGENTS.md](https://agents.md/) の採用が急速に進んでおり、**「複数ツールで同じ指示書を二重管理したくない」**という強いペインが存在していました。
+一方、業界ではOpenAIや各エージェントツール（Cursor、Windsurf、GitHub Copilot、Codexなど）共通のオープンスタンダードとして [AGENTS.md](https://agents.md/) の採用が急速に進んでおり、<strong>「複数ツールで同じ指示書を二重管理したくない」</strong>という強いペインが存在していました。
 
 ### フォールバック探索ルール
 
@@ -41,7 +41,7 @@ v2.1.277以降、デフォルトでは以下の優先順位（Fallback機構）�
 1. **`CLAUDE.md` が存在する場合**: 従来通り `CLAUDE.md` が最優先され、`AGENTS.md` は読み込まれません（競合や二重適用を回避）。
 2. **`CLAUDE.md` が存在しない場合**: 自動的に `AGENTS.md` をフォールバックとして探索・ロードします。
 
-つまり、**「すでに他ツール用に `AGENTS.md` があるリポジトリ」では、何の設定も追加せずにClaude Codeを立ち上げるだけで自動認識される**ようになりました。
+つまり、<strong>「すでに他ツール用に `AGENTS.md` があるリポジトリ」では、何の設定も追加せずにClaude Codeを立ち上げるだけで自動認識される</strong>ようになりました。
 
 ---
 
@@ -91,7 +91,7 @@ Simon Willison氏も指摘している通り、Claude Codeは現在、ハーネ�
 
 #### なぜこのアーキテクチャが開発者にとって重要なのか？
 
-Anthropicが指示書の読み込みを単一のモジュール（mod）として切り出したことは、**「将来的には開発者が独自のカスタムmodを作成し、自社専用のルールローダー（例: `SECURITY_POLICY.md` や社内コンプライアンスチェッカー）をプラグインとして差し込めるようになる未来」**を強く示唆しています。
+Anthropicが指示書の読み込みを単一のモジュール（mod）として切り出したことは、<strong>「将来的には開発者が独自のカスタムmodを作成し、自社専用のルールローダー（例: `SECURITY_POLICY.md` や社内コンプライアンスチェッカー）をプラグインとして差し込めるようになる未来」</strong>を強く示唆しています。
 
 ---
 
@@ -168,7 +168,7 @@ git commit -m "chore: remove CLAUDE.md symlink in favor of native AGENTS.md supp
 
 ## 6. まとめ：1リポジトリ・複数エージェントの時代へ
 
-OpenAI主導で立ち上がり、中立組織へと寄贈された `AGENTS.md`。そこにClaude Codeが公式対応したことで、**「AIエージェントごとに指示書ファイルが乱立する時代」は決定的な終焉**を迎えました。
+OpenAI主導で立ち上がり、中立組織へと寄贈された `AGENTS.md`。そこにClaude Codeが公式対応したことで、<strong>「AIエージェントごとに指示書ファイルが乱立する時代」は決定的な終焉</strong>を迎えました。
 
 ```text
                ┌── Cursor
