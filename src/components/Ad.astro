@@ -210,7 +210,7 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
           );
           const hasAmazon = list.some(c =>
             c.provider === 'amazon' &&
-            nowMs >= new Date(c.start).getTime() &&
+            nowMs >= new Date(c.earlyStart || c.start).getTime() &&
             nowMs <= new Date(c.end).getTime()
           );
           if (hasRakuten) active.push('rakuten');
@@ -422,7 +422,9 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
           const amazonSale = campaigns.find(c => c.provider === 'amazon');
           if (!amazonSale) return;
 
-          const startMs = new Date(amazonSale.start).getTime();
+          const mainStartMs = new Date(amazonSale.start).getTime();
+          const startMs = new Date(amazonSale.earlyStart || amazonSale.start).getTime();
+          const isEarlySale = nowMs >= startMs && nowMs < mainStartMs;
           const endMs = new Date(amazonSale.end).getTime();
 
           const badgeEl = banner.querySelector('[data-role="amazon-badge"]');
@@ -436,11 +438,14 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
             const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
             const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-            if (badgeEl) badgeEl.textContent = amazonSale.badge || 'SALE';
-            if (titleEl) titleEl.textContent = amazonSale.name;
+            if (badgeEl) badgeEl.textContent = isEarlySale ? '先行セール' : (amazonSale.badge || 'SALE');
+            if (titleEl) titleEl.textContent = `${amazonSale.name}${isEarlySale ? ' 先行セール' : ''}`;
             if (linkEl) linkEl.href = `${amazonSale.url}?tag=${tag}`;
 
-            if (diffHours < 24) {
+            if (isEarlySale) {
+              if (descEl) descEl.textContent = `先行セール開催中！本セールは${amazonSale.startLabel}から` ;
+              if (btnTextEl) btnTextEl.textContent = '先行セール会場へ';
+            } else if (diffHours < 24) {
               if (descEl) descEl.innerHTML = `本日終了まで あと <strong class="amazon-time-highlight">${diffHours}時間${diffMinutes}分</strong>！年間最大級の特大セールラストスパート`;
               if (btnTextEl) btnTextEl.textContent = '特設会場へ急ぐ';
             } else {

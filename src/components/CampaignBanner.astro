@@ -67,11 +67,11 @@ const initialText = customText || (initialData?.name || (initialProvider === 'ra
 
     <div class="campaign-content-wrap">
       <div class="campaign-title-row">
-        <span class="campaign-urgency-tag" data-role="urgency">セール開催中</span>
+        <span class="campaign-urgency-tag" data-role="urgency">キャンペーン情報</span>
         <span class="campaign-title-text" data-role="title">{initialText}</span>
       </div>
       <div class="campaign-timing-row" data-role="timing">
-        {initialData?.endLabel ? `${initialData.endDateOnly}まで開催中！` : 'ポイントアップ＆特大割引中'}
+        開催状況はリンク先でご確認ください
       </div>
     </div>
 
@@ -124,7 +124,7 @@ const initialText = customText || (initialData?.name || (initialProvider === 'ra
           for (const c of campaigns) {
             if (providerMode !== 'auto' && c.provider !== providerMode) continue;
 
-            const startMs = new Date(c.start).getTime();
+            const startMs = new Date(c.earlyStart || c.start).getTime();
             const endMs = new Date(c.end).getTime();
 
             if (nowMs >= startMs && nowMs <= endMs) {
@@ -138,6 +138,7 @@ const initialText = customText || (initialData?.name || (initialProvider === 'ra
 
           if (activeCampaign) {
             // 開催中！
+            const isEarlySale = !!activeCampaign.earlyStart && nowMs < new Date(activeCampaign.start).getTime();
             const endMs = new Date(activeCampaign.end).getTime();
             const endDateObj = new Date(activeCampaign.end);
             const diffMs = endMs - nowMs;
@@ -156,10 +157,14 @@ const initialText = customText || (initialData?.name || (initialProvider === 'ra
             const isLateNight = endHour >= 0 && endHour <= 4; // 深夜0時〜4時頃の終了（楽天01:59など）
 
             if (badgeEl) badgeEl.textContent = activeCampaign.badge || 'SALE';
-            if (titleEl) titleEl.textContent = activeCampaign.name;
+            if (titleEl) titleEl.textContent = `${activeCampaign.name}${isEarlySale ? ' 先行セール' : ''}`;
 
             // 残り時間に応じた訴求（深夜終了・日またぎを正確に出し分け）
-            if (diffHours < 3) {
+            if (isEarlySale) {
+              if (badgeEl) badgeEl.textContent = '先行セール';
+              if (urgencyEl) urgencyEl.textContent = '先行開催中';
+              if (timingEl) timingEl.textContent = `本セールは${activeCampaign.startLabel}から` ;
+            } else if (diffHours < 3) {
               if (urgencyEl) {
                 urgencyEl.textContent = 'まもなく終了！';
                 urgencyEl.className = 'campaign-urgency-tag urgency-critical';

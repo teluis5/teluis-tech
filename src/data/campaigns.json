@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T21:00:04.166Z",
+  "updatedAt": "2026-11-30T09:14:11.855Z",
   "campaigns": [
     {
       "provider": "rakuten",
@@ -8,12 +8,12 @@
       "badge": "スーパーSALE",
       "highlight": "半額以下アイテム多数＆ポイント最大46倍！",
       "url": "https://event.rakuten.co.jp/campaign/supersale/",
-      "start": "2026-11-28T10:00:00+09:00",
+      "start": "2026-12-04T20:00:00+09:00",
       "end": "2026-12-11T01:59:59+09:00",
-      "startLabel": "11/28 10:00",
+      "startLabel": "12/4 20:00",
       "endLabel": "12/11 01:59",
       "endDateOnly": "12月11日",
-      "rawText": "2026年11月28日(土)10:00～2026年12月11日(金)01:59"
+      "rawText": "2026年12月4日(金)20:00～2026年12月11日(金)01:59"
     },
     {
       "provider": "amazon",
@@ -22,11 +22,12 @@
       "badge": "Amazon BF",
       "highlight": "年間最大級のビッグセール開催！人気商品が特別価格",
       "url": "https://www.amazon.co.jp/blackfriday",
-      "start": "2026-11-22T00:00:00+09:00",
-      "end": "2026-12-01T23:59:59+09:00",
-      "startLabel": "11/22 00:00",
-      "endLabel": "12/1 23:59",
-      "endDateOnly": "12月1日"
+      "earlyStart": "2026-11-27T00:00:00+09:00",
+      "start": "2026-11-30T00:00:00+09:00",
+      "end": "2026-12-07T23:59:59+09:00",
+      "startLabel": "11/30 00:00",
+      "endLabel": "12/7 23:59",
+      "endDateOnly": "12月7日"
     }
   ]
 }
