@@ -16,28 +16,24 @@ const { currentSlug, categories = [], limit = 4 } = Astro.props;
 // 全記事の取得（ドラフト除外）
 const allPosts = await getCollection('blog', ({ data }) => !data.draft);
 
-// 現在の記事を除外
-const otherPosts = allPosts.filter((p) => p.id !== currentSlug);
+// 同じ写真のカードを避けつつ、同じカテゴリの新しい記事から選ぶ。
+const currentImage = allPosts.find((post) => post.id === currentSlug)?.data.heroImage?.src;
+const seenImages = new Set<string>(currentImage ? [currentImage] : []);
+const matchesCategory = (post: (typeof allPosts)[number]) =>
+	(post.data.categories || []).some((category: string) => categories.includes(category));
 
-// 1. 同一カテゴリの記事を優先抽出
-let related = otherPosts.filter((p) => {
-	const postCats = p.data.categories || [];
-	return postCats.some((c: string) => categories.includes(c));
-});
+const candidates = allPosts.filter((post) => post.id !== currentSlug).sort((a, b) =>
+	Number(matchesCategory(b)) - Number(matchesCategory(a)) ||
+	b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
 
-// 日付降順ソート
-related.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-// 2. 件数が足りない場合は最新記事で補完
-if (related.length < limit) {
-	const relatedIds = new Set(related.map((p) => p.id));
-	const rest = otherPosts
-		.filter((p) => !relatedIds.has(p.id))
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-	
-	related = [...related, ...rest.slice(0, limit - related.length)];
-} else {
-	related = related.slice(0, limit);
+const related: typeof allPosts = [];
+for (const post of candidates) {
+	if (related.length >= limit) break;
+	const image = post.data.heroImage?.src;
+	if (image && seenImages.has(image)) continue;
+	if (image) seenImages.add(image);
+	related.push(post);
 }
 ---
 
