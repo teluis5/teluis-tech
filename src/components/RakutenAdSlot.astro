@@ -60,22 +60,29 @@ const formatRakutenUrl = (itemUrl: string) => {
   </div>
 
   <div class="rakuten-motion-widget-wrapper">
-    <div class="rakuten-widget-container">
-      <script is:inline>
-        rakuten_design="slide";
-        rakuten_affiliateId="302ef99f.f5c905be.302ef9a0.b3121be5";
-        rakuten_items="ctsmatch";
-        rakuten_genreId="0";
-        rakuten_size=(typeof window !== 'undefined' && window.innerWidth <= 600) ? "300x250" : "600x200";
-        rakuten_target="_blank";
-        rakuten_theme="gray";
-        rakuten_border="off";
-        rakuten_auto_mode="on";
-        rakuten_genre_title="off";
-        rakuten_recommend="on";
-        rakuten_ts="1796727407611";
-      </script>
-      <script is:inline src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
+    <div class="rakuten-widget-container rakuten-widget-pc">
+      <iframe
+        src="https://static.affiliate.rakuten.co.jp/widget/html/smartphone_pcview_600x200.html?rakuten_design=slide&rakuten_affiliateId=302ef99f.f5c905be.302ef9a0.b3121be5&rakuten_items=ctsmatch&rakuten_genreId=0&rakuten_size=600x200&rakuten_target=_blank&rakuten_theme=gray&rakuten_border=off&rakuten_auto_mode=on&rakuten_genre_title=off&rakuten_recommend=on&rakuten_ts=1796727407611&rakuten_version=20230106&rakuten_datatype=json"
+        width="600"
+        height="200"
+        frameborder="0"
+        scrolling="no"
+        loading="lazy"
+        title="楽天市場 おすすめ商品"
+        style="border:0; display:block; margin:0 auto; max-width:100%;"
+      ></iframe>
+    </div>
+    <div class="rakuten-widget-container rakuten-widget-mobile">
+      <iframe
+        src="https://static.affiliate.rakuten.co.jp/widget/html/smartphone_pcview_300x250.html?rakuten_design=slide&rakuten_affiliateId=302ef99f.f5c905be.302ef9a0.b3121be5&rakuten_items=ctsmatch&rakuten_genreId=0&rakuten_size=300x250&rakuten_target=_blank&rakuten_theme=gray&rakuten_border=off&rakuten_auto_mode=on&rakuten_genre_title=off&rakuten_recommend=on&rakuten_ts=1796727407611&rakuten_version=20230106&rakuten_datatype=json"
+        width="300"
+        height="250"
+        frameborder="0"
+        scrolling="no"
+        loading="lazy"
+        title="楽天市場 おすすめ商品"
+        style="border:0; display:block; margin:0 auto; max-width:100%;"
+      ></iframe>
     </div>
     <div class="adsense-label" style="margin-top:0.35rem; margin-bottom:0;">PR 楽天市場</div>
   </div>

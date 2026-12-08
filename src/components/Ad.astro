@@ -694,8 +694,8 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
               }
             }
           } else {
-            // AdSense未合格ドメイン: 2番目H2前は楽天、その他はAmazon
-            const provider = idx === 1 ? 'rakuten' : 'amazon';
+            // AdSense未合格ドメイン: 楽天・Amazonをランダム表示
+            const provider = Math.random() < 0.5 ? 'rakuten' : 'amazon';
             const frag = helpers ? helpers.cloneSaleAdFragment(provider) : null;
             if (frag) {
               adWrapper.appendChild(frag);
