@@ -60,17 +60,17 @@ const formatRakutenUrl = (itemUrl: string) => {
   </div>
 
   <div class="rakuten-motion-widget-wrapper">
-    <div class="rakuten-widget-container">
-      <iframe
-        src={iframeUrl}
-        width="468"
-        height="160"
-        frameborder="0"
-        scrolling="no"
-        loading="lazy"
-        title="楽天市場 おすすめ商品"
-        style="border:0; display:block; margin:0 auto;"
-      ></iframe>
+    <div class="rakuten-widget-container rakuten-widget-pc">
+      <script is:inline>
+        rakuten_design="slide";rakuten_affiliateId="302ef99f.f5c905be.302ef9a0.b3121be5";rakuten_items="ctsmatch";rakuten_genreId="0";rakuten_size="728x200";rakuten_target="_blank";rakuten_theme="gray";rakuten_border="off";rakuten_auto_mode="on";rakuten_genre_title="off";rakuten_recommend="on";rakuten_ts="1796727407611";
+      </script>
+      <script is:inline src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
+    </div>
+    <div class="rakuten-widget-container rakuten-widget-mobile">
+      <script is:inline>
+        rakuten_design="slide";rakuten_affiliateId="302ef99f.f5c905be.302ef9a0.b3121be5";rakuten_items="ctsmatch";rakuten_genreId="0";rakuten_size="300x250";rakuten_target="_blank";rakuten_theme="gray";rakuten_border="off";rakuten_auto_mode="on";rakuten_genre_title="off";rakuten_recommend="on";rakuten_ts="1796727407611";
+      </script>
+      <script is:inline src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
     </div>
     <div class="adsense-label" style="margin-top:0.35rem; margin-bottom:0;">PR 楽天市場</div>
   </div>
@@ -343,5 +343,16 @@ const formatRakutenUrl = (itemUrl: string) => {
   .ad-pos-sidebar .rakuten-widget-container {
     transform: scale(calc(290 / 468));
     margin-bottom: calc(160px * (calc(290 / 468) - 1));
+  }
+  .rakuten-widget-mobile {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .rakuten-widget-pc {
+      display: none;
+    }
+    .rakuten-widget-mobile {
+      display: block;
+    }
   }
 </style>
