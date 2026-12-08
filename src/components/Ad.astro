@@ -294,8 +294,8 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
   </>
 )}
 
-<!-- 1. AdSense 表示 -->
-{renderType === 'adsense' && targetSlot && (
+<!-- 1. AdSense 表示（単体指定時） -->
+{selectedType !== 'mixed' && renderType === 'adsense' && targetSlot && (
   <div class={`adsense-wrapper ad-pos-${position}`} id={isSaleSwitchableBottom ? 'teluis-bottom-ad-wrapper' : undefined}>
     <AdSenseSlot
       client={client}
@@ -327,8 +327,8 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
   </div>
 )}
 
-<!-- 2. 楽天モーションウィジェット ＋ 買いまわりイベント訴求帯 -->
-{renderType === 'rakuten' && (
+<!-- 2. 楽天モーションウィジェット ＋ 買いまわりイベント訴求帯（単体指定時） -->
+{selectedType !== 'mixed' && renderType === 'rakuten' && (
   <div class={`adsense-wrapper ad-pos-${position}`}>
     <RakutenAdSlot
       campaigns={campaigns}
@@ -341,8 +341,8 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
   </div>
 )}
 
-<!-- 3. Amazonアソシエイト表示 -->
-{renderType === 'amazon' && selectedAmazon && (
+<!-- 3. Amazonアソシエイト表示（単体指定時） -->
+{selectedType !== 'mixed' && renderType === 'amazon' && selectedAmazon && (
   <div class={`adsense-wrapper ad-pos-${position}`}>
     <AmazonAdSlot
       campaigns={campaigns}
@@ -355,6 +355,71 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
       badgeColor={selectedAmazon.badgeColor}
       btnBg={selectedAmazon.btnBg}
     />
+  </div>
+)}
+
+<!-- 4. mixed（デフォルト）：ブラウザ側 JavaScript でアクセスごとにランダム出し分け -->
+{selectedType === 'mixed' && (
+  <div
+    class={`adsense-wrapper ad-pos-${position} ad-rotator-group`}
+    data-adsense-enabled={isAdEnabled ? 'true' : 'false'}
+    data-rakuten-weight={String(rakutenWeight)}
+    data-adsense-ratio={String((rakutenSale || amazonSale) ? AD_WEIGHT_CONFIG.adsenseRatioSale : AD_WEIGHT_CONFIG.adsenseRatioNormal)}
+  >
+    {isAdEnabled && targetSlot && (
+      <div class="ad-rotator-slot" data-ad-kind="adsense" hidden>
+        <AdSenseSlot client={client} slot={targetSlot} format={format} autoPush={true} />
+      </div>
+    )}
+    <div class="ad-rotator-slot" data-ad-kind="rakuten" hidden>
+      <RakutenAdSlot
+        campaigns={campaigns}
+        rakutenAffId={RAKUTEN_AFF_ID}
+        badge={rakutenEvent.badge}
+        text={rakutenEvent.text}
+        url={rakutenEvent.url}
+        iframeUrl={rakutenWidgetIframeUrl}
+      />
+    </div>
+    {selectedAmazon && (
+      <div class="ad-rotator-slot" data-ad-kind="amazon" hidden>
+        <AmazonAdSlot
+          campaigns={campaigns}
+          amazonTag={AMAZON_TAG}
+          title={selectedAmazon.title}
+          desc={selectedAmazon.desc}
+          btnText={selectedAmazon.btnText}
+          url={selectedAmazon.url}
+          badge={selectedAmazon.badge}
+          badgeColor={selectedAmazon.badgeColor}
+          btnBg={selectedAmazon.btnBg}
+        />
+      </div>
+    )}
+    <script is:inline>
+      (() => {
+        const groups = document.querySelectorAll('.ad-rotator-group:not([data-rotated])');
+        groups.forEach((group) => {
+          group.setAttribute('data-rotated', '1');
+          const adsenseEnabled = group.getAttribute('data-adsense-enabled') === 'true';
+          const rakutenWeight = parseFloat(group.getAttribute('data-rakuten-weight') || '0.5');
+          const adsenseRatio = parseFloat(group.getAttribute('data-adsense-ratio') || '0.6');
+          const r = Math.random();
+          let chosen = 'rakuten';
+          if (!adsenseEnabled) {
+            chosen = r < rakutenWeight ? 'rakuten' : 'amazon';
+          } else if (r < adsenseRatio) {
+            chosen = 'adsense';
+          } else {
+            const affRatio = (r - adsenseRatio) / (1 - adsenseRatio);
+            chosen = affRatio < rakutenWeight ? 'rakuten' : 'amazon';
+          }
+          const target = group.querySelector(`.ad-rotator-slot[data-ad-kind="${chosen}"]`)
+            || group.querySelector('.ad-rotator-slot');
+          if (target) target.removeAttribute('hidden');
+        });
+      })();
+    </script>
   </div>
 )}
 
