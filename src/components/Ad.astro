@@ -719,6 +719,20 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
 )}
 
 <style is:global>
+  .ad-rotator-group {
+    position: relative;
+  }
+  .ad-rotator-slot[hidden] {
+    display: block !important;
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
   .adsense-wrapper {
     margin: 2rem auto;
     text-align: center;
