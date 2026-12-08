@@ -320,6 +320,15 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
               }
             }
           }
+          let isAdmin = false;
+          try {
+            if (window.__teluis_admin) isAdmin = true;
+            const ds = document.documentElement.dataset;
+            if (ds.teluisAdmin === 'true' || ds.admin === 'true') isAdmin = true;
+            if (document.cookie.indexOf('teluis_admin=true') !== -1) isAdmin = true;
+            if (localStorage.getItem('teluis_admin') === 'true') isAdmin = true;
+          } catch (e) {}
+          if (isAdmin) return;
           (window.adsbygoogle = window.adsbygoogle || []).push({});
         })();
       </script>
@@ -643,23 +652,45 @@ const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mix
               adWrapper.appendChild(frag);
               anchor.before(adWrapper);
             } else {
-              adWrapper.innerHTML = `
-                <div class="adsense-label" style="display:block; width:100%; text-align:center; font-size:0.7rem; color:#94a3b8; font-weight:500; letter-spacing:0.08em; margin-bottom:0.35rem;">広告</div>
-                <div class="adsense-body" style="width:100%; margin:0 auto; text-align:center;">
-                  <ins class="adsbygoogle"
-                       style="display:block; text-align:center;"
-                       data-ad-client="${client}"
-                       data-ad-slot="${slotId}"
-                       data-ad-format="auto"
-                       data-full-width-responsive="true"></ins>
-                </div>
-              `;
-              anchor.before(adWrapper);
-
+              let isAdmin = false;
               try {
-                (window.adsbygoogle = window.adsbygoogle || []).push({});
-              } catch (e) {
-                console.debug('[AdSense] in-article push notice:', e);
+                if (window.__teluis_admin) isAdmin = true;
+                const ds = document.documentElement.dataset;
+                if (ds.teluisAdmin === 'true' || ds.admin === 'true') isAdmin = true;
+                if (document.cookie.indexOf('teluis_admin=true') !== -1) isAdmin = true;
+                if (localStorage.getItem('teluis_admin') === 'true') isAdmin = true;
+              } catch (e) {}
+
+              if (isAdmin) {
+                adWrapper.innerHTML = `
+                  <div class="adsense-label" style="display:block; width:100%; text-align:center; font-size:0.7rem; color:#94a3b8; font-weight:500; letter-spacing:0.08em; margin-bottom:0.35rem;">広告</div>
+                  <div class="adsense-body" style="width:100%; margin:0 auto; text-align:center;">
+                    <div class="adsense-admin-dummy">
+                      <span class="adsense-admin-dummy-badge">🛡️ 管理者モード：AdSense 非表示（ダミー枠）</span>
+                      <span class="adsense-admin-dummy-meta">記事内 H2前 / Slot: ${slotId}</span>
+                    </div>
+                  </div>
+                `;
+                anchor.before(adWrapper);
+              } else {
+                adWrapper.innerHTML = `
+                  <div class="adsense-label" style="display:block; width:100%; text-align:center; font-size:0.7rem; color:#94a3b8; font-weight:500; letter-spacing:0.08em; margin-bottom:0.35rem;">広告</div>
+                  <div class="adsense-body" style="width:100%; margin:0 auto; text-align:center;">
+                    <ins class="adsbygoogle"
+                         style="display:block; text-align:center;"
+                         data-ad-client="${client}"
+                         data-ad-slot="${slotId}"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                  </div>
+                `;
+                anchor.before(adWrapper);
+
+                try {
+                  (window.adsbygoogle = window.adsbygoogle || []).push({});
+                } catch (e) {
+                  console.debug('[AdSense] in-article push notice:', e);
+                }
               }
             }
           } else {

@@ -18,21 +18,82 @@ const {
 ---
 
 <div class="adsense-label">広告</div>
-<div class="adsense-body">
+<div class="adsense-body" data-ad-slot={slot} data-ad-format={format}>
   <ins class="adsbygoogle"
        style="display:block; text-align:center;"
        data-ad-client={client}
        data-ad-slot={slot}
        data-ad-format={format}
        data-full-width-responsive={format === 'auto' ? 'true' : undefined}></ins>
-  {autoPush && (
-    <script is:inline>
-      (adsbygoogle = window.adsbygoogle || []).push({});
-    </script>
-  )}
+  <script is:inline define:vars={{ autoPush, slot, format }}>
+    (() => {
+      const script = document.currentScript;
+      const body = script ? script.closest('.adsense-body') : null;
+      if (!body) return;
+
+      let isAdmin = false;
+      try {
+        if (window.__teluis_admin) isAdmin = true;
+        const ds = document.documentElement.dataset;
+        if (ds.teluisAdmin === 'true' || ds.admin === 'true') isAdmin = true;
+        if (document.cookie.indexOf('teluis_admin=true') !== -1) isAdmin = true;
+        if (localStorage.getItem('teluis_admin') === 'true') isAdmin = true;
+      } catch (e) {}
+
+      if (isAdmin) {
+        const ins = body.querySelector('ins.adsbygoogle');
+        if (ins) ins.remove();
+        if (!body.querySelector('.adsense-admin-dummy')) {
+          const dummy = document.createElement('div');
+          dummy.className = 'adsense-admin-dummy' + (format === 'autorelaxed' ? ' is-tall' : '');
+          dummy.innerHTML =
+            '<span class="adsense-admin-dummy-badge">🛡️ 管理者モード：AdSense 非表示（ダミー枠）</span>' +
+            '<span class="adsense-admin-dummy-meta">Slot: ' + slot + ' / ' + format + '</span>';
+          body.appendChild(dummy);
+        }
+        return;
+      }
+
+      if (autoPush) {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      }
+    })();
+  </script>
 </div>
 
 <style is:global>
+  html[data-teluis-admin="true"] ins.adsbygoogle,
+  html[data-admin="true"] ins.adsbygoogle {
+    display: none !important;
+  }
+  .adsense-admin-dummy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 100px;
+    padding: 1rem 1.25rem;
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #475569;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .adsense-admin-dummy.is-tall {
+    min-height: 160px;
+  }
+  .adsense-admin-dummy-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+  }
+  .adsense-admin-dummy-meta {
+    font-size: 0.68rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #64748b;
+  }
   .adsense-label {
     display: block;
     width: 100%;
