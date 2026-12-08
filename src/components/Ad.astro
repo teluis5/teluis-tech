@@ -18,10 +18,24 @@ interface Props {
   format?: 'auto' | 'autorelaxed';
 }
 
+// ★ 共通広告設定（6_shared_ui で一元管理）
+const AD_GLOBAL_CONFIG = {
+  adsenseClient: 'ca-pub-8011635154814608',
+  amazonTag: 'teluis-22',
+  rakutenAffId: '5a39a069.732141c2.5a39a06a.f9ab64de',
+  positionSlots: {
+    'home-top': '5945449170',
+    'bottom': '4644769398',
+    'sidebar': '4644769398',
+    'blog-card': '2398575230',
+    'custom': '4644769398',
+  } as Record<string, string>,
+};
+
 const {
   slot,
   position = 'custom',
-  client = 'ca-pub-8011635154814608',
+  client = AD_GLOBAL_CONFIG.adsenseClient,
   type,
   provider,
   eventText,
@@ -32,18 +46,12 @@ const {
 
 const selectedType = (provider || type || 'mixed').toLowerCase();
 
-const POSITION_SLOTS: Record<string, string> = {
-  'home-top': '5945449170',
-  'bottom': '4644769398',
-  'sidebar': '4644769398',
-  'blog-card': '2398575230',
-  'custom': '4644769398',
-};
+const POSITION_SLOTS = AD_GLOBAL_CONFIG.positionSlots;
 
 const targetSlot = slot || POSITION_SLOTS[position] || '4644769398';
 
-const AMAZON_TAG = 'teluis-22';
-const RAKUTEN_AFF_ID = '5a39a069.732141c2.5a39a06a.f9ab64de';
+const AMAZON_TAG = AD_GLOBAL_CONFIG.amazonTag;
+const RAKUTEN_AFF_ID = AD_GLOBAL_CONFIG.rakutenAffId;
 
 const campaigns = campaignsData.campaigns || [];
 const rakutenSale = campaigns.find(c => c.provider === 'rakuten');
@@ -135,14 +143,41 @@ try {
   currentHost = '';
 }
 
-const isTeluisMain = currentHost === 'teluis.com' || currentHost === 'www.teluis.com';
-const isYomilee = currentHost === 'yomileeblog.com' || currentHost === 'www.yomileeblog.com' || currentHost.includes('yomilee');
+// ★ AdSense 有効/無効の一括管理テーブル（6_shared_ui で一元管理）
+const ADSENSE_SITE_CONFIG: Record<string, boolean> = {
+  'teluis.com': false,
+  'chiisoku.com': false,
+  'yomileeblog.com': true,
+  'telubiz.com': true,
+  'teluis-tech.com': true,
+  'qaaix.com': true,
+};
+const normalizedHost = currentHost.replace(/^www\./, '');
+const siteAdsenseEnabled = Object.entries(ADSENSE_SITE_CONFIG).find(([domain]) =>
+  normalizedHost === domain || normalizedHost.includes(domain.split('.')[0])
+)?.[1] ?? true;
 
-const isAdEnabled = (isYomilee || !isTeluisMain) && !disableAdsense;
+const isYomilee = normalizedHost.includes('yomilee');
+const isAdEnabled = siteAdsenseEnabled && !disableAdsense;
 const showYomileeFirstH2Ad = isYomilee;
 
+// ★ 広告比率（重み付け）の一括管理テーブル（6_shared_ui で一元管理）
+const AD_WEIGHT_CONFIG = {
+  // AdSense 無効時の楽天比率（残りが Amazon）
+  rakutenRatioNormal: 0.5,       // 通常時・両方セール時
+  rakutenRatioRakutenSale: 0.7,  // 楽天のみセール時
+  rakutenRatioAmazonSale: 0.3,   // Amazon のみセール時
+  // AdSense 有効時の AdSense 比率（残りを楽天・Amazonで上記比率配分）
+  adsenseRatioNormal: 0.6,       // 通常時
+  adsenseRatioSale: 0.5,         // セール開催時
+};
+
 const amazonSale = campaigns.find(c => c.provider === 'amazon');
-const rakutenWeight = rakutenSale && !amazonSale ? 0.7 : !rakutenSale && amazonSale ? 0.3 : 0.5;
+const rakutenWeight = rakutenSale && !amazonSale
+  ? AD_WEIGHT_CONFIG.rakutenRatioRakutenSale
+  : !rakutenSale && amazonSale
+    ? AD_WEIGHT_CONFIG.rakutenRatioAmazonSale
+    : AD_WEIGHT_CONFIG.rakutenRatioNormal;
 
 let renderType: 'adsense' | 'rakuten' | 'amazon' = 'adsense';
 if (selectedType === 'rakuten') {
@@ -156,7 +191,9 @@ if (selectedType === 'rakuten') {
   if (!isAdEnabled) {
     renderType = r < rakutenWeight ? 'rakuten' : 'amazon';
   } else {
-    const adsenseThreshold = (rakutenSale || amazonSale) ? 0.5 : 0.6;
+    const adsenseThreshold = (rakutenSale || amazonSale)
+      ? AD_WEIGHT_CONFIG.adsenseRatioSale
+      : AD_WEIGHT_CONFIG.adsenseRatioNormal;
     if (r < adsenseThreshold) {
       renderType = 'adsense';
     } else {
