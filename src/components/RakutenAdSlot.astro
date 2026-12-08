@@ -291,10 +291,15 @@ const formatRakutenUrl = (itemUrl: string) => {
     overflow: hidden;
   }
   .rakuten-widget-container {
-    width: 468px;
-    height: 160px;
+    width: 100%;
+    height: auto;
     margin: 0 auto;
-    transform-origin: top center;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .rakuten-widget-mobile {
+    display: none;
   }
 
   @media (max-width: 640px) {
@@ -335,9 +340,11 @@ const formatRakutenUrl = (itemUrl: string) => {
     .rakuten-product-highlight {
       font-size: 0.68rem;
     }
-    .rakuten-widget-container {
-      transform: scale(calc((100vw - 32px) / 468));
-      margin-bottom: calc(160px * (calc((100vw - 32px) / 468) - 1));
+    .rakuten-widget-pc {
+      display: none;
+    }
+    .rakuten-widget-mobile {
+      display: flex;
     }
   }
 
@@ -352,19 +359,10 @@ const formatRakutenUrl = (itemUrl: string) => {
   .ad-pos-sidebar .rakuten-products-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .ad-pos-sidebar .rakuten-widget-container {
-    transform: scale(calc(290 / 468));
-    margin-bottom: calc(160px * (calc(290 / 468) - 1));
-  }
-  .rakuten-widget-mobile {
+  .ad-pos-sidebar .rakuten-widget-pc {
     display: none;
   }
-  @media (max-width: 600px) {
-    .rakuten-widget-pc {
-      display: none;
-    }
-    .rakuten-widget-mobile {
-      display: block;
-    }
+  .ad-pos-sidebar .rakuten-widget-mobile {
+    display: flex;
   }
 </style>
