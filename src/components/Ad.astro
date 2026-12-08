@@ -43,7 +43,7 @@ const POSITION_SLOTS: Record<string, string> = {
 const targetSlot = slot || POSITION_SLOTS[position] || '4644769398';
 
 const AMAZON_TAG = 'teluis-22';
-const RAKUTEN_AFF_ID = '59cee293.4a6c5500.59cee294.af50e2ea';
+const RAKUTEN_AFF_ID = '5a39a069.732141c2.5a39a06a.f9ab64de';
 
 const campaigns = campaignsData.campaigns || [];
 const rakutenSale = campaigns.find(c => c.provider === 'rakuten');
@@ -141,22 +141,28 @@ const isYomilee = currentHost === 'yomileeblog.com' || currentHost === 'www.yomi
 const isAdEnabled = (isYomilee || !isTeluisMain) && !disableAdsense;
 const showYomileeFirstH2Ad = isYomilee;
 
+const amazonSale = campaigns.find(c => c.provider === 'amazon');
+const rakutenWeight = rakutenSale && !amazonSale ? 0.7 : !rakutenSale && amazonSale ? 0.3 : 0.5;
+
 let renderType: 'adsense' | 'rakuten' | 'amazon' = 'adsense';
 if (selectedType === 'rakuten') {
   renderType = 'rakuten';
 } else if (selectedType === 'amazon') {
   renderType = 'amazon';
 } else if (selectedType === 'googlead' || selectedType === 'adsense') {
-  renderType = isAdEnabled ? 'adsense' : 'rakuten';
+  renderType = isAdEnabled ? 'adsense' : (Math.random() < rakutenWeight ? 'rakuten' : 'amazon');
 } else {
+  const r = Math.random();
   if (!isAdEnabled) {
-    if (position === 'bottom' || position === 'sidebar') renderType = 'amazon';
-    else renderType = 'rakuten';
-  } else if (isYomilee) {
-    renderType = 'adsense';
+    renderType = r < rakutenWeight ? 'rakuten' : 'amazon';
   } else {
-    if (position === 'bottom') renderType = 'amazon';
-    else renderType = 'adsense';
+    const adsenseThreshold = (rakutenSale || amazonSale) ? 0.5 : 0.6;
+    if (r < adsenseThreshold) {
+      renderType = 'adsense';
+    } else {
+      const affRatio = (r - adsenseThreshold) / (1 - adsenseThreshold);
+      renderType = affRatio < rakutenWeight ? 'rakuten' : 'amazon';
+    }
   }
 }
 
