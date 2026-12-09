@@ -168,8 +168,8 @@ const AD_WEIGHT_CONFIG = {
   rakutenRatioRakutenSale: 0.7,  // 楽天のみセール時
   rakutenRatioAmazonSale: 0.3,   // Amazon のみセール時
   // AdSense 有効時の AdSense 比率（残りを楽天・Amazonで上記比率配分）
-  adsenseRatioNormal: 0.6,       // 通常時
-  adsenseRatioSale: 0.5,         // セール開催時
+  adsenseRatioNormal: 0.9,       // 通常時 (90%)
+  adsenseRatioSale: 0.8,         // セール開催時 (80%)
 };
 
 const amazonSale = campaigns.find(c => c.provider === 'amazon');
