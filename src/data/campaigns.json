@@ -1,20 +1,6 @@
 {
-  "updatedAt": "2026-12-04T21:00:03.759Z",
+  "updatedAt": "2026-12-10T21:00:08.529Z",
   "campaigns": [
-    {
-      "provider": "rakuten",
-      "type": "supersale",
-      "name": "楽天スーパーSALE",
-      "badge": "スーパーSALE",
-      "highlight": "半額以下アイテム多数＆ポイント最大46倍！",
-      "url": "https://event.rakuten.co.jp/campaign/supersale/",
-      "start": "2026-12-03T20:00:00+09:00",
-      "end": "2026-12-11T01:59:59+09:00",
-      "startLabel": "12/3 20:00",
-      "endLabel": "12/11 01:59",
-      "endDateOnly": "12月11日",
-      "rawText": "2026年12月3日(木)20:00〜2026年12月11日(金)01:59"
-    },
     {
       "provider": "amazon",
       "type": "blackfriday",
