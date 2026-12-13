@@ -1,0 +1,153 @@
+---
+const endpoint = 'https://teluis-contact.expo-price-cache.workers.dev/contact';
+const sitekey = '0x4AAAAAAGtWl4gtEwmX7-CH';
+---
+
+<form class="contact-form" action={endpoint} method="post" aria-describedby="contact-guidance">
+	<p id="contact-guidance">
+		すべて必須です。入力いただいた情報は、お問い合わせへの対応に使用します。
+		<a href="/privacy/">プライバシーポリシー</a>
+	</p>
+	<label>
+		お名前
+		<input name="name" type="text" autocomplete="name" maxlength="100" required />
+	</label>
+	<label>
+		返信先メールアドレス
+		<input name="email" type="email" autocomplete="email" maxlength="254" required />
+	</label>
+	<label>
+		お問い合わせ内容
+		<textarea name="message" rows="7" maxlength="3000" required></textarea>
+	</label>
+	<div class="cf-turnstile" data-sitekey={sitekey} data-action="contact" data-size="compact" data-appearance="interaction-only"></div>
+	<button type="submit" disabled>送信する</button>
+	<p class="contact-status" role="status" aria-atomic="true"></p>
+</form>
+<noscript><p>お問い合わせの送信には JavaScript を有効にしてください。</p></noscript>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+	.contact-form {
+		--contact-accent: var(--theme-accent, var(--color-primary, #17628c));
+		display: grid;
+		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr);
+		max-width: 40rem;
+		margin: 1.5rem 0;
+	}
+
+	.contact-form p {
+		margin: 0;
+		font-size: 0.95rem;
+	}
+
+	.contact-form label {
+		display: grid;
+		gap: 0.3rem;
+		font-weight: 600;
+	}
+
+	.contact-form :is(input, textarea, button) {
+		font: inherit;
+		border-radius: var(--radius, 0.35rem);
+	}
+
+	.contact-form :is(input, textarea) {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 0.55rem 0.75rem;
+		border: 1px solid #767676;
+		background: var(--bg-content, #fff);
+		color: var(--text-main, #222);
+	}
+
+	.contact-form textarea {
+		resize: vertical;
+	}
+
+	.contact-form button {
+		justify-self: start;
+		padding: 0.6rem 1.35rem;
+		border: 0;
+		background: #17628c;
+		color: #fff;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.contact-form button:disabled {
+		opacity: 0.65;
+		cursor: wait;
+	}
+
+	.contact-form :focus-visible {
+		outline: 2px solid var(--contact-accent);
+		outline-offset: 2px;
+	}
+
+	.contact-status[data-error] {
+		color: #a12121;
+	}
+</style>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('.contact-form');
+	const button = form?.querySelector<HTMLButtonElement>('button[type=submit]');
+	const status = form?.querySelector<HTMLElement>('.contact-status');
+	const widget = form?.querySelector<HTMLElement>('.cf-turnstile');
+	const turnstileWindow = window as Window & {
+		turnstile?: { reset(container: HTMLElement): void };
+	};
+
+	if (form && button && status && widget) {
+		const showStatus = (message: string, error = false) => {
+			status.textContent = message;
+			status.toggleAttribute('data-error', error);
+		};
+
+		button.disabled = false;
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			if (button.disabled) return;
+
+			const fields = new FormData(form);
+			if (!fields.get('cf-turnstile-response')) {
+				showStatus('迷惑送信対策の確認が完了していません。少し待ってからもう一度お試しください。', true);
+				return;
+			}
+
+			const body = new URLSearchParams();
+			for (const [name, value] of fields) {
+				if (typeof value === 'string') body.append(name, value);
+			}
+
+			button.disabled = true;
+			showStatus('送信しています…');
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST',
+					body,
+					credentials: 'omit',
+					signal: AbortSignal.timeout(20000),
+				});
+				const result = await response.json();
+				if (response.ok && result.ok === true) {
+					form.reset();
+					showStatus('お問い合わせを受け付けました。');
+				} else if (result.code === 'invalid_input') {
+					showStatus('入力内容を確認して、もう一度お試しください。', true);
+				} else if (result.code === 'verification_failed') {
+					showStatus('迷惑送信対策の確認が切れました。もう一度お試しください。', true);
+				} else {
+					showStatus('送信できませんでした。しばらくしてからもう一度お試しください。', true);
+				}
+			} catch {
+				showStatus('通信エラーのため、送信結果を確認できませんでした。', true);
+			} finally {
+				button.disabled = false;
+				turnstileWindow.turnstile?.reset(widget);
+			}
+		});
+	}
+</script>
