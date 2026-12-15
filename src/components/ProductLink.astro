@@ -256,15 +256,16 @@ const campaigns = campaignsData.campaigns || [];
   }
 
   .product-card-body {
-    display: flex;
-    gap: 1.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, min(38%, 280px)) minmax(0, 1fr);
+    gap: 1.5rem;
     align-items: center;
   }
 
   .product-image-wrap {
-    flex-shrink: 0;
-    width: 120px;
-    height: 120px;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -274,8 +275,10 @@ const campaigns = campaignsData.campaigns || [];
   }
 
   .product-image {
-    max-width: 100%;
-    max-height: 100%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     display: block;
     margin: 0 auto;
@@ -409,13 +412,14 @@ const campaigns = campaignsData.campaigns || [];
       padding: 1rem;
     }
     .product-card-body {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.85rem;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 1rem;
     }
     .product-image-wrap {
       width: 100%;
-      height: 140px;
+      aspect-ratio: 4 / 3;
+      max-height: 360px;
     }
     .product-action-buttons {
       width: 100%;
