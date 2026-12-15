@@ -25,6 +25,9 @@ interface Props {
   rakutenUrl?: string;
   yahooUrl?: string;
   amazonAsin?: string;
+  amazonUnavailable?: boolean;
+  rakutenSearch?: boolean;
+  yahooSearch?: boolean;
   rakutenKeyword?: string;
   desc?: string;
   price?: string | number;
@@ -37,6 +40,9 @@ const {
   rakutenUrl,
   yahooUrl,
   amazonAsin,
+  amazonUnavailable,
+  rakutenSearch,
+  yahooSearch,
   rakutenKeyword,
   desc,
   price,
@@ -103,16 +109,21 @@ const campaigns = campaignsData.campaigns || [];
             <span>Amazon</span>
           </a>
         )}
+        {!finalAmazonUrl && amazonUnavailable && (
+          <button type="button" class="btn-shop btn-unavailable" disabled title="Amazonの商品ページを確認できません">
+            <span>Amazon</span>
+          </button>
+        )}
         {finalRakutenUrl && (
           <a href={finalRakutenUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn-shop btn-rakuten">
             <span class="rakuten-r">R</span>
-            <span>楽天市場</span>
+            <span>{rakutenSearch ? '楽天市場で検索' : '楽天市場'}</span>
           </a>
         )}
         {yahooUrl && (
           <a href={yahooUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn-shop btn-yahoo">
             <span class="yahoo-y">Y!</span>
-            <span>Yahoo!</span>
+            <span>{yahooSearch ? 'Yahoo!で検索' : 'Yahoo!'}</span>
           </a>
         )}
       </div>
@@ -364,6 +375,16 @@ const campaigns = campaignsData.campaigns || [];
   .btn-shop:hover {
     opacity: 0.9;
     transform: translateY(-1px);
+  }
+
+  .btn-unavailable,
+  .btn-unavailable:hover {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+    opacity: 1;
+    transform: none;
+    border: 0;
   }
 
   .btn-amazon {
