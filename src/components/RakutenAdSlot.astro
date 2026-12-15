@@ -38,6 +38,9 @@ const formatRakutenUrl = (itemUrl: string) => {
   const enc = encodeURIComponent(itemUrl);
   return `https://hb.afl.rakuten.co.jp/hgc/${rakutenAffId}/?pc=${enc}&m=${enc}`;
 };
+
+// Rakuten motion widget configuration.
+const rakutenWidgetScript = 'var rakuten_design="slide";var rakuten_affiliateId=' + JSON.stringify(import.meta.env.RAKUTEN_WIDGET_AFFILIATE_ID) + ';var rakuten_items="ctsmatch";var rakuten_genreId="0";var rakuten_size="468x160";var rakuten_target="_blank";var rakuten_theme="gray";var rakuten_border="off";var rakuten_auto_mode="on";var rakuten_genre_title="off";var rakuten_recommend="on";var rakuten_ts="1797344692313";';
 ---
 
 <div class="rakuten-ad-slot-wrapper">
@@ -61,12 +64,8 @@ const formatRakutenUrl = (itemUrl: string) => {
 
   <div class="rakuten-motion-widget-wrapper">
     <div class="rakuten-widget-container">
-      <iframe
-        src={`https://static.affiliate.rakuten.co.jp/widget/html/smartphone_pcview_468x160.html?rakuten_design=slide&rakuten_affiliateId=${import.meta.env.RAKUTEN_WIDGET_AFFILIATE_ID}&rakuten_items=ctsmatch&rakuten_genreId=0&rakuten_size=468x160&rakuten_target=_blank&rakuten_theme=gray&rakuten_border=off&rakuten_auto_mode=on&rakuten_genre_title=off&rakuten_recommend=on&rakuten_ts=1797344692313`}
-        width="468" height="160" frameborder="0" scrolling="no" loading="lazy"
-        title="楽天市場 おすすめ商品"
-        style="border:0; display:block; margin:0 auto; max-width:100%;"
-      ></iframe>
+      <script is:inline set:html={rakutenWidgetScript}></script>
+      <script is:inline src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
     </div>
     <div class="adsense-label" style="margin-top:0.35rem; margin-bottom:0;">PR 楽天市場</div>
   </div>
