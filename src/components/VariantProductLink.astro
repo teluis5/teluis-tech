@@ -5,7 +5,7 @@
 interface Option { label: string; amazonAsin?: string; rakutenUrl?: string; }
 interface Props { title: string; imageUrl?: string; imageAlt?: string; description?: string; options: Option[]; optionLabel?: string; }
 const { title, imageUrl, imageAlt = title, description, options, optionLabel = '種類から選ぶ' } = Astro.props;
-const rakutenId = '59cee293.4a6c5500.59cee294.af50e2ea';
+const rakutenId = import.meta.env.RAKUTEN_AFFILIATE_ID;
 const rakutenLink = (url: string) => url.includes('hb.afl.rakuten.co.jp') ? url : `https://hb.afl.rakuten.co.jp/hgc/${rakutenId}/?pc=${encodeURIComponent(url)}&m=${encodeURIComponent(url)}`;
 ---
 <section class="variant-product not-prose" aria-label={title}>

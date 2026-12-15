@@ -22,7 +22,7 @@ interface Props {
 const AD_GLOBAL_CONFIG = {
   adsenseClient: 'ca-pub-8011635154814608',
   amazonTag: 'teluis-22',
-  rakutenAffId: '5a39a069.732141c2.5a39a06a.f9ab64de',
+  rakutenAffId: import.meta.env.RAKUTEN_AFFILIATE_ID,
   positionSlots: {
     'home-top': '5945449170',
     'bottom': '4644769398',
@@ -204,7 +204,7 @@ if (selectedType === 'rakuten') {
 }
 
 const selectedAmazon = AMAZON_DATA[0];
-const rakutenWidgetIframeUrl = `https://static.affiliate.rakuten.co.jp/widget/html/smartphone_pcview_468x160.html?rakuten_design=slide&rakuten_affiliateId=${RAKUTEN_AFF_ID}&rakuten_items=ctsmatch&rakuten_genreId=0&rakuten_size=468x160&rakuten_target=_blank&rakuten_theme=gray&rakuten_border=off&rakuten_auto_mode=on&rakuten_genre_title=off&rakuten_recommend=on&rakuten_ts=1794185538992`;
+const rakutenWidgetIframeUrl = `https://static.affiliate.rakuten.co.jp/widget/html/smartphone_pcview_468x160.html?rakuten_design=slide&rakuten_affiliateId=${import.meta.env.RAKUTEN_WIDGET_AFFILIATE_ID}&rakuten_items=ctsmatch&rakuten_genreId=0&rakuten_size=468x160&rakuten_target=_blank&rakuten_theme=gray&rakuten_border=off&rakuten_auto_mode=on&rakuten_genre_title=off&rakuten_recommend=on&rakuten_ts=1794185538992`;
 
 // セール期間中に AdSense から楽天・Amazon へ一部切り替える対象枠かどうか
 const isSaleSwitchableBottom = renderType === 'adsense' && selectedType === 'mixed' && position === 'bottom';

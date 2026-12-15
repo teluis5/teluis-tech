@@ -1,3 +1,4 @@
+import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 // @ts-check
 
 import mdx from '@astrojs/mdx';
@@ -12,7 +13,7 @@ export default defineConfig({
 	build: {
 		inlineStylesheets: 'always',
 	},
-	integrations: [mdx(), sitemap(), icon()],
+	integrations: [rakutenAffiliateIds(), mdx(), sitemap(), icon()],
 	fonts: [
 		{
 			provider: fontProviders.local(),
