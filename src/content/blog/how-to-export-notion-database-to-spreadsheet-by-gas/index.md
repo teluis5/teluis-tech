@@ -20,7 +20,7 @@ NotionからSpreadSheetにデータベース出力する方法は3つありま�
 
 このなかでも今回はプログラミングする方法に絞って解説します。
 
-ちなみに、プログラミングに自身のない人には、有料アドオン「[Sync2Sheets](https://www.notion.so/ja/integrations/sync2sheets)」がおすすめです
+ちなみに、プログラミングに自信のない人には、有料アドオン「[Sync2Sheets](https://www.notion.so/ja/integrations/sync2sheets)」がおすすめです
 
 ## GASでNotion→Google SpreadSheetする方法
 
@@ -32,7 +32,7 @@ NotionAPIとはNotionのページやデータベースを自動で「読み込�
 
 Notionの設定からを「コネクト > インテグレーションを作成または管理する」を選択します。
 
-または、このリンク「[https://www.notion.so/profile/integrations](https://www.notion.so/profile/integrations)」も使用できます
+[Notionの連携設定を開く](https://www.notion.so/profile/integrations)
 
 ![](./image-1024x637.png)
 

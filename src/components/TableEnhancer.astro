@@ -8,6 +8,9 @@ article h1, .e-title, .prose :is(h2, h3) { text-wrap: balance; }
   font-variant-numeric: tabular-nums;
 }
 .prose .reading-table th { text-wrap: balance; }
+.prose a[href] { overflow-wrap: anywhere; }
+.prose .reading-scroll .reading-table :is(th,td).short-label { white-space: nowrap; }
+.prose .reading-table a[href] { text-underline-offset: 0.16em; }
 .prose .reading-table .amount { text-align: right; }
 .prose .reading-scroll table.reading-table { table-layout: auto; }
 /* Keep Japanese punctuation attached at line breaks in titles and introductory text. */
@@ -103,7 +106,7 @@ article h1, .e-title, .prose :is(h2, h3) { text-wrap: balance; }
 document.addEventListener('DOMContentLoaded', () => {
 	// 記事内のすべてのテーブルを対象にする（プロジェクトに合わせてセレクタを変更してください）
 	const tables = document.querySelectorAll<HTMLTableElement>('.prose table');
-	const units = /(?:[0-9０-９]{1,2}月[0-9０-９]{1,2}日|[0-9０-９]{1,2}[:：][0-9０-９]{2}|[0-9０-９]+(?:[,，.．][0-9０-９]+)*(?:万円|億円|円|泊|日|名|人|食|種|時間|時|分|月|年|個|組|件|回|席|点|%|％|[mM]?[lL]|kg|km|cm|mm|GB|g))/gu;
+	const units = /(?:[0-9０-９]{1,2}月[0-9０-９]{1,2}日|[0-9０-９]{1,2}[:：][0-9０-９]{2}|[0-9０-９]+(?:[,，.．][0-9０-９]+)*(?:万円|億円|円|泊|日|名|人|食|種|時間|時|分|月|年|個|組|件|回|席|点|位|本|台|袋|%|％|(?:[mM]?[lL]|kg|km|cm|mm|GB|g|m)(?![A-Za-z])))/gu;
 	// Wrap only text. Preserve existing links, annotations and embedded controls.
 	function groupUnits(cell: HTMLElement) {
 		const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
@@ -139,12 +142,27 @@ document.addEventListener('DOMContentLoaded', () => {
 		const colCount = table.rows[0]?.cells.length || 0;
 		if (!colCount) return;
 		table.classList.add('reading-table');
+		// On generated schedules the first column can name the same carrier on several rows.
+		// Reorder actual cells, including the header, before constructing the sticky copy.
+		const header = Array.from(table.rows[0].cells, cell => cell.textContent?.trim());
+		const byName = (header[0] === '航空会社' && header[1] === '機体')
+			|| (/^(?:No\.?|番号|#)$/i.test(header[0] || '') && /^(?:店舗名|店名|キャラクター)$/.test(header[1] || ''));
+		if (byName && colCount >= 4 && Array.from(table.rows).every(row =>
+			row.cells.length === colCount && Array.from(row.cells).every(c => c.colSpan === 1 && c.rowSpan === 1))) {
+			for (const row of table.rows) row.insertBefore(row.cells[1], row.cells[0]);
+		}
+		if (colCount === 2) {
+			for (const row of table.rows) {
+				const label = row.cells[0];
+				if (label && (label.textContent?.trim().length || 0) <= 5) label.classList.add('short-label');
+			}
+		}
 		const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
 		for (const row of rows) for (const cell of row.cells) groupUnits(cell);
 		if (rows.length && rows.every(row => row.cells.length === colCount)) {
 			for (let col = 0; col < colCount; col++) {
 				const cells = rows.map(row => row.cells[col]);
-				if (cells.every(cell => /^(?:税込)?[¥￥]?[\d.,]+(?:万円|円|人|名|件|個|%|％)?$/u.test(cell.textContent?.trim() || ''))) {
+				if (cells.every(cell => /^(?:税込)?[¥￥]?[\d.,]+(?:万円|円|人|名|件|個|位|m|km|%|％)?$/u.test(cell.textContent?.trim() || ''))) {
 					cells.forEach(cell => cell.classList.add('amount'));
 					table.rows[0].cells[col].classList.add('amount');
 				}
@@ -155,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (colCount >= 4) {
 			table.style.tableLayout = 'fixed';
 			const longest = Math.max(0, ...Array.from(table.querySelectorAll('.reading-unit'), el => el.textContent?.length || 0));
-			const columnRem = Math.max(8, Math.ceil(longest * 0.75) + 2);
+			const columnRem = Math.max(7, Math.ceil(longest * 0.75) + 2);
 			table.style.width = `max(100%, ${colCount * columnRem}rem)`;
 			// stickyの追従範囲を限定するための大枠ラッパー
 			const superWrapper = document.createElement('div');
@@ -169,8 +187,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			const hint = document.createElement('div');
 			hint.className = 'table-scroll-hint';
+			// Fit an integer number of columns at both ends of the scroll range.
 			const resize = new ResizeObserver(() => {
-				hint.hidden = wrapper.scrollWidth <= wrapper.clientWidth;
+				const available = wrapper.clientWidth;
+				if (!available) return;
+				const minimum = columnRem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+				const visible = Math.min(colCount, Math.max(2, Math.floor(available / minimum)));
+				const width = Math.ceil(available * colCount / visible) + 'px';
+				table.style.width = width;
+				const copy = superWrapper.querySelector<HTMLTableElement>('.sticky-thead-container table');
+				if (copy) copy.style.width = width;
+				hint.hidden = wrapper.scrollWidth <= available;
 			});
 			resize.observe(wrapper);
 			hint.innerHTML = '<span>← 左右にスクロールできます →</span>';
