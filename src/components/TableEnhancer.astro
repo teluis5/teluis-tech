@@ -10,7 +10,9 @@ article h1, .e-title, .prose :is(h2, h3) { text-wrap: balance; }
 .prose .reading-table th { text-wrap: balance; }
 .prose .reading-table .amount { text-align: right; }
 .prose .reading-scroll table.reading-table { table-layout: auto; }
-.prose .reading-unit, h1 .reading-unit { display: inline-block; white-space: nowrap; vertical-align: baseline; }
+/* Keep Japanese punctuation attached at line breaks in titles and introductory text. */
+.prose .reading-unit, h1 .reading-unit { white-space: nowrap; }
+.prose .reading-table .reading-unit { display: inline-block; vertical-align: baseline; }
 /* A sticky cell in a horizontal scroll area otherwise covers the first data row. */
 .prose .reading-scroll table.reading-table thead th,
 .prose .table-scroll-wrapper table.reading-table thead th:not(:first-child),
