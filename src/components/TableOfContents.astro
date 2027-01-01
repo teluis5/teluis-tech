@@ -1,82 +1,60 @@
 ---
-import { Icon } from 'astro-icon/components';
-
 export interface Props {
 	headings: { depth: number; slug: string; text: string }[];
 }
 
 const { headings } = Astro.props;
-// depth 2 (H2) and 3 (H3) 
-const tocHeadings = headings ? headings.filter((h) => h.depth === 2 || h.depth === 3) : [];
+// The full sidebar includes subheadings. Keep the compact outline short.
+const sections = headings.filter(h => h.depth === 2);
+const tocHeadings = sections.length > 1 ? sections : headings.filter(h => h.depth === 2 || h.depth === 3);
 ---
 
 {tocHeadings.length > 0 && (
-	<div class="toc-container box">
-		<div class="toc-title">
-			<Icon name="heroicons:list-bullet" class="icon-inline" /> 目次
-		</div>
-		<ul class="toc-list">
-			{tocHeadings.map((heading) => (
-				<li class={'toc-depth-' + heading.depth}>
-					<a href={'#' + heading.slug}>{heading.text}</a>
-				</li>
-			))}
-		</ul>
-	</div>
+	<details class="toc-container">
+		<summary>この記事の目次</summary>
+		<nav aria-label="この記事の目次">
+			<ul class="toc-list">
+				{tocHeadings.map(heading => (
+					<li class={'toc-depth-' + heading.depth}>
+						<a href={'#' + heading.slug}>{heading.text}</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	</details>
 )}
 
+<script is:inline>
+	// This component follows the article slot. Keep the introductory answer first.
+	(() => {
+		const wrapper = document.currentScript.closest('#toc-wrapper');
+		const prose = wrapper?.closest('.prose');
+		if (!prose) return;
+		const first = prose.querySelector(':scope > h2, :scope > h3');
+		const questions = prose.querySelector(':scope > .problem-box');
+		const lead = prose.querySelector(':scope > p, :scope > ul, :scope > ol');
+		// A few older articles start with a section heading. Keep its first paragraph with it.
+		const headingFirst = first && lead && (first.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING);
+		const moveQuestions = questions && questions === prose.firstElementChild && lead;
+		if (headingFirst || (!first && lead)) {
+			lead.after(wrapper);
+		} else if (first) {
+			first.before(wrapper);
+		} else {
+			return;
+		}
+		if (moveQuestions) wrapper.before(questions);
+	})();
+</script>
+
 <style>
-	.toc-container {
-		background-color: #f7f9fa;
-		border: 1px solid var(--border-color);
-		border-radius: var(--radius);
-		padding: 1.5rem;
-		margin: 2rem 0;
+	@media (min-width: 961px) {
+		:global(body:has(.e-sidebar-toc-box:not([hidden]) .e-toc-link)) .toc-container { display: none; }
 	}
-	.toc-title {
-		font-size: 1.2rem;
-		font-weight: bold;
-		margin-bottom: 1rem;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		border-bottom: 2px solid var(--theme-accent);
-		padding-bottom: 0.5rem;
-	}
-	.toc-list {
-		list-style: none !important;
-		padding: 0 !important;
-		margin: 0 !important;
-	}
-	.toc-list li {
-		margin-bottom: 0.5rem !important;
-		line-height: 1.5 !important;
-	}
-	.toc-depth-2 {
-		font-weight: bold;
-		margin-top: 0.8rem !important;
-	}
-	.toc-depth-2::before {
-		content: "\25A0"; /* Square */
-		color: var(--theme-accent);
-		margin-right: 0.5rem;
-		font-size: 0.8em;
-	}
-	.toc-depth-3 {
-		padding-left: 1.5rem;
-		font-size: 0.95rem;
-	}
-	.toc-depth-3::before {
-		content: "\2514"; /* L shape */
-		color: var(--text-light);
-		margin-right: 0.5rem;
-	}
-	.toc-list a {
-		color: var(--text-main);
-		text-decoration: none;
-	}
-	.toc-list a:hover {
-		color: var(--theme-accent);
-		text-decoration: underline;
-	}
+	.toc-container { margin: 16px 0; padding: 0 16px; background: #f2f6f8; border-radius: 8px; color: #253849; }
+	summary { cursor: pointer; font-weight: 700; line-height: 1.5; padding: 12px 0; }
+	.toc-list { list-style: none; margin: 0; padding: 0 0 8px; }
+	.toc-list li { margin: 0; padding: 0; }
+	.toc-list a { display: block; line-height: 1.6; padding: 10px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+	.toc-list .toc-depth-3 { padding-left: 16px; }
 </style>

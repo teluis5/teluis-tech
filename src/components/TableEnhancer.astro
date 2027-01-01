@@ -1,0 +1,220 @@
+<style is:global>
+article h1, .e-title, .prose :is(h2, h3) { text-wrap: balance; }
+.prose :is(h2, h3)[id] { scroll-margin-top: 96px; }
+.prose .reading-table :is(th, td, a) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  border-inline: none;
+  font-variant-numeric: tabular-nums;
+}
+.prose .reading-table th { text-wrap: balance; }
+.prose .reading-table .amount { text-align: right; }
+.prose .reading-scroll table.reading-table { table-layout: auto; }
+.prose .reading-unit { display: inline-block; white-space: nowrap; vertical-align: baseline; }
+.prose .reading-scroll { overflow-x: auto; max-width: 100%; margin: 24px 0; }
+.prose .reading-scroll table { margin: 0; }
+@media (max-width: 640px) {
+  .prose .reading-table :is(td, th) { padding: 12px 8px; line-height: 1.6; }
+}
+
+/* ========================================================
+   スクロール＆追従テーブル用コアスタイル
+   ======================================================== */
+
+/* スクロール時のヘッダー追従範囲を限定する大枠 */
+.table-super-wrapper {
+	position: relative;
+	margin: 2rem 0;
+}
+
+/* 横スクロール用のラッパー */
+.table-scroll-wrapper {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	margin-top: 0;
+	/* スクロール可能であることを示す右端の影 */
+	box-shadow: inset -5px 0 5px -5px rgba(0,0,0,0.1);
+}
+.table-scroll-wrapper table {
+	margin: 0;
+}
+
+/* 縦スクロール時に上部に張り付くクローンヘッダーの枠 */
+.sticky-thead-container {
+	position: -webkit-sticky;
+	position: sticky;
+	/* ↓ サイトのヘッダーが固定されている場合は、その高さに合わせて数値を変更してください */
+	top: 57px;
+	z-index: 20;
+	width: 100%;
+	overflow: hidden;
+	background-color: var(--bg-content, #ffffff); /* スクロール時の背景透け防止 */
+}
+
+/* 内部のthは元のスタイルをリセットし、重複して追従・ズレるのを防ぐ */
+.table-scroll-wrapper thead th,
+.sticky-thead-container thead th {
+	position: static;
+	top: auto;
+}
+
+/* 1番左の列（比較項目）を横スクロール時に固定表示する */
+.table-scroll-wrapper th:first-child,
+.table-scroll-wrapper td:first-child,
+.sticky-thead-container th:first-child {
+	position: sticky;
+	left: 0;
+	z-index: 10;
+}
+/* ヘッダーの左上角は一番手前に持ってくる */
+.table-scroll-wrapper th:first-child,
+.sticky-thead-container th:first-child {
+	z-index: 11;
+	/* Firefox等での border のバグ対策 */
+	box-shadow: inset -1px 0 0 var(--border-color, #dfdfdf);
+}
+.table-scroll-wrapper td:first-child {
+	box-shadow: inset -1px 0 0 var(--border-color, #dfdfdf);
+}
+
+/* スクロール可能であることを伝えるテキスト */
+.table-scroll-hint {
+	text-align: right;
+	font-size: 0.8rem;
+	color: var(--text-light, #777);
+	padding-bottom: 0.5rem;
+	position: sticky;
+	left: 0; /* スクロールしても常に見えるようにする */
+}
+
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+	// 記事内のすべてのテーブルを対象にする（プロジェクトに合わせてセレクタを変更してください）
+	const tables = document.querySelectorAll<HTMLTableElement>('.prose table');
+	const units = /(?:[0-9０-９]{1,2}月[0-9０-９]{1,2}日|[0-9０-９]{1,2}[:：][0-9０-９]{2}|[0-9０-９]+(?:[,，.．][0-9０-９]+)*(?:万円|億円|円|泊|日|名|人|食|種|時間|時|分|月|年|個|組|件|回|席|点|%|％|[mM]?[lL]|kg|km|cm|mm|GB|g))/gu;
+	// Wrap only text. Preserve existing links, annotations and embedded controls.
+	function groupUnits(cell: HTMLTableCellElement) {
+		const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+		const nodes: Text[] = [];
+		while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+		for (const node of nodes) {
+			if (node.parentElement?.closest('code, pre, script, style, button, svg, .reading-unit')) continue;
+			const text = node.data;
+			const content = document.createDocumentFragment();
+			let offset = 0;
+			for (const match of text.matchAll(units)) {
+				content.append(text.slice(offset, match.index));
+				const span = document.createElement('span');
+				span.className = 'reading-unit';
+				span.textContent = match[0];
+				content.append(span);
+				offset = match.index + match[0].length;
+			}
+			if (offset) {
+				content.append(text.slice(offset));
+				node.replaceWith(content);
+			}
+		}
+	}
+
+	tables.forEach(table => {
+		// 楽天アフィリエイトウィジェット等の埋め込みテーブルは装飾対象外にする
+		if (table.querySelector('a[href*="rakuten.co.jp"]') || table.closest('table:has(a[href*="rakuten.co.jp"])')) return;
+
+		if (!table.tHead || table.closest('.table-scroll-wrapper, .reading-scroll') || table.querySelector('table')) return;
+		const colCount = table.rows[0]?.cells.length || 0;
+		if (!colCount) return;
+		table.classList.add('reading-table');
+		const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
+		for (const row of rows) for (const cell of row.cells) groupUnits(cell);
+		if (rows.length && rows.every(row => row.cells.length === colCount)) {
+			for (let col = 0; col < colCount; col++) {
+				const cells = rows.map(row => row.cells[col]);
+				if (cells.every(cell => /^(?:税込)?[¥￥]?[\d.,]+(?:万円|円|人|名|件|個|%|％)?$/u.test(cell.textContent?.trim() || ''))) {
+					cells.forEach(cell => cell.classList.add('amount'));
+					table.rows[0].cells[col].classList.add('amount');
+				}
+			}
+		}
+		// Let short tables size columns to their contents. Wide comparisons retain a sticky header.
+		const label = table.caption?.textContent?.trim() || table.tHead.innerText.trim() || '比較表';
+		if (colCount >= 4) {
+			table.style.tableLayout = 'fixed';
+			const longest = Math.max(0, ...Array.from(table.querySelectorAll('.reading-unit'), el => el.textContent?.length || 0));
+			const columnRem = Math.max(8, Math.ceil(longest * 0.75) + 2);
+			table.style.width = `max(100%, ${colCount * columnRem}rem)`;
+			// stickyの追従範囲を限定するための大枠ラッパー
+			const superWrapper = document.createElement('div');
+			superWrapper.className = 'table-super-wrapper';
+
+			const wrapper = document.createElement('div');
+			wrapper.className = 'table-scroll-wrapper';
+			wrapper.tabIndex = 0;
+			wrapper.setAttribute('role', 'region');
+			wrapper.setAttribute('aria-label', label);
+
+			const hint = document.createElement('div');
+			hint.className = 'table-scroll-hint';
+			const resize = new ResizeObserver(() => {
+				hint.hidden = wrapper.scrollWidth <= wrapper.clientWidth;
+			});
+			resize.observe(wrapper);
+			hint.innerHTML = '<span>← 左右にスクロールできます →</span>';
+
+			// 元の table を superWrapper で囲み、ラッパー構造を組み立てる
+			table.parentNode?.insertBefore(superWrapper, table);
+			superWrapper.appendChild(hint);
+			superWrapper.appendChild(wrapper);
+			wrapper.appendChild(table);
+
+			// --- 縦スクロール追従用のクローンヘッダーを作成 ---
+			const originalThead = table.querySelector('thead');
+			if (originalThead) {
+				const cloneContainer = document.createElement('div');
+				cloneContainer.className = 'sticky-thead-container';
+				cloneContainer.setAttribute('aria-hidden', 'true');
+
+				const cloneTable = document.createElement('table');
+				cloneTable.className = table.className;
+				cloneTable.style.width = table.style.width;
+				cloneTable.style.tableLayout = 'fixed';
+				cloneTable.style.margin = '0';
+
+				const cloneThead = originalThead.cloneNode(true);
+				cloneTable.appendChild(cloneThead);
+				cloneContainer.appendChild(cloneTable);
+
+				// 大枠ラッパーの中で、横スクロールラッパーの直前に挿入する
+				superWrapper.insertBefore(cloneContainer, wrapper);
+
+				// 横スクロールを同期させる
+				wrapper.addEventListener('scroll', () => {
+					cloneContainer.scrollLeft = wrapper.scrollLeft;
+				}, { passive: true });
+
+				// クローンと元のヘッダーの二重スペースを消すため、ラッパーをネガティブマージンで上に引き上げる
+				new ResizeObserver(() => {
+					const headerHeight = originalThead.offsetHeight;
+					if (headerHeight > 0) {
+						wrapper.style.marginTop = `-${headerHeight}px`;
+						originalThead.style.opacity = '0';
+					}
+				}).observe(originalThead);
+			}
+		} else {
+			const wrap = document.createElement('div');
+			wrap.className = 'reading-scroll';
+			table.before(wrap);
+			wrap.append(table);
+			if (wrap.scrollWidth > wrap.clientWidth) {
+				wrap.tabIndex = 0;
+				wrap.setAttribute('role', 'region');
+				wrap.setAttribute('aria-label', label);
+			}
+		}
+	});
+});
+</script>

@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import TableEnhancer from '../components/TableEnhancer.astro';
 import CodeEnhancer from '../components/CodeEnhancer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
@@ -160,6 +161,7 @@ const breadcrumbItems = [
 				margin-bottom: 0.5rem;
 				line-height: 1.8;
 			}
+			.prose :global(blockquote.twitter-tweet) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 			.prose blockquote {
 				background: #f0f9ff;
 				border-left: 5px solid var(--theme-accent);
@@ -272,10 +274,10 @@ const breadcrumbItems = [
 					</div>
 					
 					<div class="prose">
+						<slot />
 						<div id="toc-wrapper">
 							{headings && <TableOfContents headings={headings} />}
 						</div>
-						<slot />
 						
 						<!-- 記事下広告 -->
 						<div style="margin-top: 3rem;">
@@ -283,80 +285,16 @@ const breadcrumbItems = [
 						</div>
 					</div>
 
-					<script is:inline>
-						(() => {
-							const toc = document.getElementById('toc-wrapper');
-							if (!toc) return;
-							if (!toc.querySelector('.toc-container')) return;
-							
-							// 記事本文(.prose)内の最初の見出し(h2, h3, h4)を取得
-							if (firstHeading && firstHeading.parentNode && toc.nextElementSibling !== firstHeading) {
-								firstHeading.parentNode.insertBefore(toc, firstHeading);
-							}
-						})();
-					</script>
 				</article>
 
 				<!-- サイドバー (右カラム) -->
-				<Sidebar />
+				<Sidebar headings={headings ?? []} currentCategories={categories ?? []} />
 			</div>
 		</main>
 		<Footer />
 		<CodeEnhancer />
 
-		<script>
-			document.addEventListener('DOMContentLoaded', () => {
-				// 目次を最初の見出しの直前に移動const toc = document.getElementById('toc-wrapper');
-				if (toc && toc.querySelector('.toc-container')) {
-					const firstHeading = document.querySelector('.prose h2, .prose h3, .prose h4');
-					if (firstHeading && firstHeading.parentNode && toc.nextElementSibling !== firstHeading) {
-						firstHeading.parentNode.insertBefore(toc, firstHeading);
-					}
-				}
-
-				const tables = document.querySelectorAll('.prose table');
-				tables.forEach(table => {
-					// 最初の行の列数をカウント（DOMの table.rows を使用して正確に取得）
-					
-					// 比較対象の数（列数 - 1）const targetCount = firstRowCols - 1;
-					
-					// 比較対象が3つ以上（全体で4列以上）の場合にロジックを適用
-					if (targetCount >= 3) {
-						// 1番左の列（比較項目）の幅を「文字幅＋パディング」程度に固定
-						
-						const firstTh = table.querySelector('thead th:first-child');
-						if (firstTh) {
-							firstTh.style.width = leftColWidth;
-							firstTh.style.minWidth = leftColWidth;
-						}
-						
-						table.style.tableLayout = 'fixed';
-						table.classList.add('table-fixed-left-col');
-						
-						if (targetCount > 3) {
-							// 比較対象が4つ以上の場合は、スクロール領域を作るために表自体の幅を広げる
-							// 画面に「左端の列 ＋ 比較対象3つ」がピッタリ収まる基準幅に対する倍率
-							const ratio = targetCount / 3;
-							table.style.width = `calc(${leftColWidth} + (100% - ${leftColWidth}) * ${ratio})`;
-							
-							// ラッパーを作成const wrapper = document.createElement('div');
-							wrapper.className = 'table-scroll-wrapper';
-							
-							// スクロールガイドを作成成const hint = document.createElement('div');
-							hint.className = 'table-scroll-hint';
-							hint.innerHTML = '<span>← 左右にスクロールできます →</span>';
-							
-							// DOMツリーに挿入･
-							table.parentNode?.insertBefore(wrapper, table);
-							wrapper.appendChild(hint);
-							wrapper.appendChild(table);
-						} else {
-							// 比較対象が3つの場合は画面幅にピッタリ収める
-						}
-					}
-				});
-			});
-		</script>
+		<TableEnhancer />
 	</body>
 </html>
 
