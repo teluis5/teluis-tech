@@ -10,7 +10,14 @@ article h1, .e-title, .prose :is(h2, h3) { text-wrap: balance; }
 .prose .reading-table th { text-wrap: balance; }
 .prose .reading-table .amount { text-align: right; }
 .prose .reading-scroll table.reading-table { table-layout: auto; }
-.prose .reading-unit { display: inline-block; white-space: nowrap; vertical-align: baseline; }
+.prose .reading-unit, h1 .reading-unit { display: inline-block; white-space: nowrap; vertical-align: baseline; }
+/* A sticky cell in a horizontal scroll area otherwise covers the first data row. */
+.prose .reading-scroll table.reading-table thead th,
+.prose .table-scroll-wrapper table.reading-table thead th:not(:first-child),
+.prose .sticky-thead-container table.reading-table thead th:not(:first-child) { position: static; top: auto; }
+.prose :is(.table-scroll-wrapper, .sticky-thead-container) table.reading-table thead th:first-child {
+  position: sticky; top: auto; left: 0;
+}
 .prose .reading-scroll { overflow-x: auto; max-width: 100%; margin: 24px 0; }
 .prose .reading-scroll table { margin: 0; }
 @media (max-width: 640px) {
@@ -96,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const tables = document.querySelectorAll<HTMLTableElement>('.prose table');
 	const units = /(?:[0-9０-９]{1,2}月[0-9０-９]{1,2}日|[0-9０-９]{1,2}[:：][0-9０-９]{2}|[0-9０-９]+(?:[,，.．][0-9０-９]+)*(?:万円|億円|円|泊|日|名|人|食|種|時間|時|分|月|年|個|組|件|回|席|点|%|％|[mM]?[lL]|kg|km|cm|mm|GB|g))/gu;
 	// Wrap only text. Preserve existing links, annotations and embedded controls.
-	function groupUnits(cell: HTMLTableCellElement) {
+	function groupUnits(cell: HTMLElement) {
 		const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
 		const nodes: Text[] = [];
 		while (walker.nextNode()) nodes.push(walker.currentNode as Text);
@@ -119,6 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		}
 	}
+
+	document.querySelectorAll<HTMLElement>('h1, .prose > h2, .prose > h3, .prose > p:not(h2 ~ p, h3 ~ p)').forEach(groupUnits);
 
 	tables.forEach(table => {
 		// 楽天アフィリエイトウィジェット等の埋め込みテーブルは装飾対象外にする
